@@ -10,6 +10,10 @@ This repository documents my learning in cybersecurity, including network servic
 
 - **[Ports and Protocols](networking/ports-and-protocols.md)** — common ports, services, security concerns, and detection clues.
 
+## Practical labs
+
+- **[SOC Lab 01: SSH Authentication Investigation](labs/2026-11-29-soc-ssh-auth-investigation/README.md)** — simulated SSH log analysis, Linux commands, suspicious login triage, incident report, and evidence integrity.
+
 ## Areas I'm studying
 
 - Networking fundamentals (OSI model, TCP/UDP, and network services)
