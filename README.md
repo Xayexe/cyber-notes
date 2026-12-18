@@ -12,6 +12,8 @@ This repository documents my learning in cybersecurity, including network servic
 
 ## Practical labs
 
+- **[Wireshark Traffic Analysis](labs/2026-12-18-wireshark-traffic-analysis/README.md)** covers ICMP, DNS resolution and the transition from TCP to TLS.
+
 - **[SOC Lab 01: SSH Authentication Investigation](labs/2026-11-29-soc-ssh-auth-investigation/README.md)** — simulated SSH log analysis, Linux commands, suspicious login triage, incident report, and evidence integrity.
 
 ## Areas I'm studying
