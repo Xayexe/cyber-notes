@@ -1,35 +1,46 @@
-# Cybersecurity Notes
+# Cybersecurity notes
 
-A growing collection of cybersecurity study notes and practical security references, with a focus on networking fundamentals and Blue Team concepts.
+I use these notes to connect network traffic and authentication records to investigative decisions. All examples below are educational.
 
-## Overview
+## Lab guide
 
-This repository documents my learning in cybersecurity, including network services, common attack patterns, security tools, and detection ideas. My goal is to connect classroom concepts with real-world defensive security practices.
+| Question | Lab | Skills |
+|---|---|---|
+| How does a browser reach a server? | [Wireshark traffic analysis](labs/2026-12-18-wireshark-traffic-analysis/README.md) | ICMP, DNS, TCP and TLS |
+| Which SSH events deserve review? | [SOC Lab 01](labs/2026-11-29-soc-ssh-auth-investigation/README.md) | Linux, evidence handling and incident reporting |
+| How does a failed login differ from a failed MFA challenge? | [Splunk exercise](#splunk-exercise) | Filtering, grouping and timeline analysis |
 
-## Current notes
+[Ports and protocols reference](networking/ports-and-protocols.md)
 
-- **[Ports and Protocols](networking/ports-and-protocols.md)** — common ports, services, security concerns, and detection clues.
+## Splunk exercise
 
-## Practical labs
+This standalone example creates four fictional events in memory. Paste the full search into Search & Reporting.
 
-- **[Wireshark Traffic Analysis](labs/2026-12-18-wireshark-traffic-analysis/README.md)** covers ICMP, DNS resolution and the transition from TCP to TLS.
+```spl
+| makeresults count=4
+| streamstats count AS n
+| eval _time=_time-(4-n)*30, username="demo", action=if(n=4,"success","failed")
+| eval mfa_result=case(n<=2,"not_attempted",n=3,"failed",n=4,"passed")
+| sort 0 + _time
+| table _time username action mfa_result
+```
 
-- **[SOC Lab 01: SSH Authentication Investigation](labs/2026-11-29-soc-ssh-auth-investigation/README.md)** — simulated SSH log analysis, Linux commands, suspicious login triage, incident report, and evidence integrity.
+Append this line to compare the two fields.
 
-## Areas I'm studying
+```spl
+| stats count by action mfa_result
+```
 
-- Networking fundamentals (OSI model, TCP/UDP, and network services)
-- Blue Team fundamentals (log analysis and detection concepts)
-- Vulnerability assessment concepts
-- Security tools, including Nmap and Wireshark
+| Overall outcome | MFA result | Expected count |
+|---|---|---:|
+| failed | not_attempted | 2 |
+| failed | failed | 1 |
+| success | passed | 1 |
 
-## Goals
+Three logins failed. Only one recorded a failed MFA challenge. Counting every failed login as an MFA failure would triple the count in this sample.
 
-- Strengthen knowledge of common services and protocols.
-- Relate network activity to possible security events.
-- Practice identifying useful evidence for security analysis.
-- Document learning progress clearly and accurately.
+## Investigation checklist
 
-## About
-
-I'm a Cybersecurity undergraduate at the University at Albany interested in cyber defense, risk, and data analysis. This repository is a collection of evolving study materials, not a finished professional reference.
+- Keep the event time and time zone visible. Sort before dropping the field used for ordering.
+- Compare the source IP and device with earlier activity. Record any limits in the available history.
+- Separate observations from hypotheses. Identify the evidence needed to confirm who approved a login.
